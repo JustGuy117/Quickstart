@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode;
 
 
+import com.bylazar.telemetry.PanelsTelemetry;
+import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -43,6 +45,9 @@ public class teleMain extends OpMode {
 
     private Follower follower;
 
+    panelsDrawing fieldDraw = new panelsDrawing();
+    private TelemetryManager telemetryM;
+
 
 
 
@@ -72,6 +77,8 @@ public class teleMain extends OpMode {
         rConstats.init(hardwareMap);
 
         follower = Constants.create(hardwareMap);
+        fieldDraw.init();
+        telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
 
     }
 
@@ -129,7 +136,7 @@ public class teleMain extends OpMode {
 
 
 
-
+        /*
         if (gamepad2.bWasPressed()) {
             stepindex = (stepindex + 1) % stepsizes.length;
         }
@@ -153,7 +160,7 @@ public class teleMain extends OpMode {
         if (gamepad2.dpadDownWasPressed()) {
             rConstats.P -= stepsizes[stepindex];
         }
-
+        */
 
         if (gamepad2.yWasPressed()) {
             rConstats.shooterSpeed += 10;
@@ -189,8 +196,9 @@ public class teleMain extends OpMode {
         }
 
         follower.update();
+        fieldDraw.updateFieldDraw(follower);
         Pose robotPose = follower.pose();
-        rConstats.callUpdate(robotPose);
+        rConstats.callUpdate();
 
 
         double curShootaPowwa = rConstats.shooter.getVelocity();
@@ -199,20 +207,28 @@ public class teleMain extends OpMode {
         telemetry.addData("target powwa", rConstats.shooterSpeed);
         telemetry.addData("current powwa", "%.2f", curShootaPowwa);
         telemetry.addData("Error", "%.2f", shootaError);
+        telemetryM.addData("Error", shootaError);
         telemetry.addLine("-----------------------------------");
-        telemetry.addData("P tune", "%.4f (D-Pad U/D)", rConstats.P);
-        telemetry.addData("F tune", "%.4f (D-Pad L/R)", rConstats.F);
         telemetry.addData("step size", "%.4f (B Button)", stepsizes[stepindex]);
         telemetry.addLine("-----------------------------------");
         telemetry.addData("gate position", rConstats.gate.getPosition());
         telemetry.addData("intake speed", rConstats.intakePower);
         telemetry.addData("transfer speed", rConstats.transferPower);
+        telemetryM.addData("gate position", rConstats.gate.getPosition());
+        telemetryM.addData("intake speed", rConstats.intakePower);
+        telemetryM.addData("transfer speed", rConstats.transferPower);
         telemetry.addLine("-----------------------------------");
         telemetry.addData("transfer over current", rConstats.transfer.getCurrent(CurrentUnit.AMPS));
         telemetry.addData("Robot X", robotPose.x());
         telemetry.addData("Robot Y", robotPose.y());
         telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
+        telemetryM.addData("transfer over current", rConstats.transfer.getCurrent(CurrentUnit.AMPS));
+        telemetryM.addData("Robot X", robotPose.x());
+        telemetryM.addData("Robot Y", robotPose.y());
+        telemetryM.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
+        telemetry.addData("pivot", pivot);
         telemetry.update();
+        telemetryM.update();
     }
 }
 

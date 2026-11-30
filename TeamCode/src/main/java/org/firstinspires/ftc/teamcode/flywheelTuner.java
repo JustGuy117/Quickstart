@@ -1,4 +1,4 @@
-/*package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode;
 
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
@@ -160,7 +160,7 @@ public class flywheelTuner extends OpMode {
         telemetryM.update(telemetry);
     }
 }
-/*
+
 
 /*
 

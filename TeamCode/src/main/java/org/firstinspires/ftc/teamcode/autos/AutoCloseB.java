@@ -131,6 +131,7 @@ public class AutoCloseB extends OpMode {
     public void stop() {
         follower.update();
         OpModeStorage.autonomousEndPose = follower.pose();
+        OpModeStorage.team = OpModeStorage.Team.BLUE;
     }
 
     public Path path1() {

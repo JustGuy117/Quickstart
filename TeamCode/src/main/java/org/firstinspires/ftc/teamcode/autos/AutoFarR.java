@@ -124,6 +124,7 @@ public class AutoFarR extends OpMode {
     public void stop() {
         follower.update();
         OpModeStorage.autonomousEndPose = follower.pose();
+        OpModeStorage.team = OpModeStorage.Team.RED;
     }
 
     public Path path1() {
