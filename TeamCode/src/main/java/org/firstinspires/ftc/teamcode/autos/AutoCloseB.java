@@ -17,6 +17,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.robotConstats;
 
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -35,13 +36,14 @@ import com.qualcomm.robotcore.hardware.Servo;
 @Autonomous(name = "AutoCloseB", group = "Autonomous")
 public class AutoCloseB extends OpMode {
 
+    robotConstats rConstats = new robotConstats();
 
     public DcMotorEx shoota;
     public DcMotor intake;
     public DcMotor transfer;
     public Servo gate;
     double shootaPowwa;
-    double shootaSpeedy = 2000;
+    double shootaSpeedy = 4000;
     double F = 12.6;
     double P = 0;
 
@@ -97,6 +99,8 @@ public class AutoCloseB extends OpMode {
 
         gate = hardwareMap.get(Servo.class, "gateServo");
 
+        rConstats.init(hardwareMap);
+
     }
     @Override
     public void start() {
@@ -141,8 +145,8 @@ public class AutoCloseB extends OpMode {
     private Command shooterOn() {
         return sequential(
                 instant(() -> {
-                    shootaPowwa = shootaSpeedy;
-                    shoota.setVelocity(shootaPowwa);
+                    rConstats.shooterOn(true);
+                    rConstats.callUpdate();
                 }),
                 waitMs(5000)
         );
@@ -150,9 +154,8 @@ public class AutoCloseB extends OpMode {
     private Command shooterFire() {
         return sequential(
                 instant(() -> {
-                    transfer.setPower(0.7);
-                    intake.setPower(0.7);
-                    gate.setPosition(0.25);
+                    rConstats.shooting(true);
+                    rConstats.callUpdate();
                 }),
                 waitMs(4000)
         );
@@ -160,11 +163,9 @@ public class AutoCloseB extends OpMode {
     private Command shooterStop() {
         return sequential(
                 instant(() -> {
-                    shootaPowwa = 0;
-                    shoota.setVelocity(shootaPowwa);
-                    transfer.setPower(0.0);
-                    intake.setPower(0.0);
-                    gate.setPosition(0.62);
+                    rConstats.shooterOn(false);
+                    rConstats.shooting(false);
+                    rConstats.callUpdate();
                 }),
                 waitMs(100)
         );
