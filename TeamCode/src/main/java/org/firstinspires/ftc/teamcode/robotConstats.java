@@ -19,7 +19,7 @@ public class robotConstats {
     public Servo gate;
     public FlywheelController shooterController;
     boolean shooterOn;
-    public static double shooterSpeed = 1550;
+    public static double shooterSpeed = 2000;
     double intakePower;
     public static double intakeShootingSpeed = .5;
     public static double intakeSpeed = .7;
@@ -42,8 +42,8 @@ public class robotConstats {
 
     public Servo flowerMech;
     public Servo flower;
-    public static double flowerMDown = 0.25;
-    public static double flowerMUp = .5;
+    public static double flowerMDown = 0.34;
+    public static double flowerMUp = .7;
     public static double rightFlowerOffset = -0.01;
     double flowerMCur = flowerMUp;
 

@@ -1,40 +1,49 @@
 package org.firstinspires.ftc.teamcode.autos;
 
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
 import com.pedropathing.api.Paths;
+
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+
+import org.firstinspires.ftc.teamcode.OpModeStorage;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.robotConstats;
+
+
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.teamcode.OpModeStorage;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
+
+
+
+
 
 
 @Autonomous(name = "AutoCloseR", group = "Autonomous")
 public class AutoCloseR extends OpMode {
 
+    robotConstats rConstats = new robotConstats();
 
     public DcMotorEx shoota;
     public DcMotor intake;
     public DcMotor transfer;
     public Servo gate;
     double shootaPowwa;
-    double shootaSpeedy = 1550;
+    double shootaSpeedy = 4000;
     double F = 12.6;
     double P = 0;
 
@@ -72,25 +81,7 @@ public class AutoCloseR extends OpMode {
         follower.setPose(start);
         follower.update();
 
-        intake = hardwareMap.get(DcMotor.class, "intakeMotor");
-        intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
-
-        transfer = hardwareMap.get(DcMotor.class, "transferMotor");
-        transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        transfer.setDirection(DcMotor.Direction.REVERSE);
-
-
-        shoota = hardwareMap.get(DcMotorEx.class, "shoota");
-        shoota.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shoota.setDirection(DcMotor.Direction.FORWARD);
-        PIDFCoefficients shootaPID = new PIDFCoefficients(P, 0, 0, F);
-        shoota.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, shootaPID);
-
-
-        gate = hardwareMap.get(Servo.class, "gateServo");
-
-
+        rConstats.init(hardwareMap);
 
     }
     @Override
@@ -104,20 +95,21 @@ public class AutoCloseR extends OpMode {
 
 
         follower.update();
-            OpModeStorage.autonomousEndPose = follower.pose();
-            Scheduler.execute();
+        OpModeStorage.autonomousEndPose = follower.pose();
+        Scheduler.execute();
 
-            telemetry.addData("x", follower.pose().x());
-            telemetry.addData("y", follower.pose().y());
-            telemetry.addData("heading", follower.pose().heading());
+        telemetry.addData("x", follower.pose().x());
+        telemetry.addData("y", follower.pose().y());
+        telemetry.addData("heading", follower.pose().heading());
 
-            if (follower.currentPath() != null) {
-                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
-                telemetry.addData("Path number", follower.pathIndex());
+        if (follower.currentPath() != null) {
+            telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
+            telemetry.addData("Path number", follower.pathIndex());
 
-            }
+        }
 
-            telemetry.update();
+        telemetry.update();
+        rConstats.callUpdate();
 
 
 
@@ -126,7 +118,7 @@ public class AutoCloseR extends OpMode {
     public void stop() {
         follower.update();
         OpModeStorage.autonomousEndPose = follower.pose();
-        OpModeStorage.team = OpModeStorage.Team.RED;
+        OpModeStorage.team = OpModeStorage.Team.BLUE;
     }
 
     public Path path1() {
@@ -136,18 +128,17 @@ public class AutoCloseR extends OpMode {
     private Command shooterOn() {
         return sequential(
                 instant(() -> {
-                    shootaPowwa = shootaSpeedy;
-                    shoota.setVelocity(shootaPowwa);
+                    rConstats.shooterOn(true);
+                    rConstats.callUpdate();
                 }),
-                waitMs(2000)
+                waitMs(5000)
         );
     }
     private Command shooterFire() {
         return sequential(
                 instant(() -> {
-                    transfer.setPower(0.7);
-                    intake.setPower(0.7);
-                    gate.setPosition(0.25);
+                    rConstats.shooting(true);
+                    rConstats.callUpdate();
                 }),
                 waitMs(4000)
         );
@@ -155,11 +146,9 @@ public class AutoCloseR extends OpMode {
     private Command shooterStop() {
         return sequential(
                 instant(() -> {
-                    shootaPowwa = 0;
-                    shoota.setVelocity(shootaPowwa);
-                    transfer.setPower(0.0);
-                    intake.setPower(0.0);
-                    gate.setPosition(0.62);
+                    rConstats.shooterOn(false);
+                    rConstats.shooting(false);
+                    rConstats.callUpdate();
                 }),
                 waitMs(100)
         );

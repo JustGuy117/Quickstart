@@ -81,24 +81,6 @@ public class AutoCloseB extends OpMode {
         follower.setPose(start);
         follower.update();
 
-        intake = hardwareMap.get(DcMotor.class, "intakeMotor");
-        intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
-
-        transfer = hardwareMap.get(DcMotor.class, "transferMotor");
-        transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        transfer.setDirection(DcMotor.Direction.REVERSE);
-
-
-        shoota = hardwareMap.get(DcMotorEx.class, "shoota");
-        shoota.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shoota.setDirection(DcMotor.Direction.FORWARD);
-        PIDFCoefficients shootaPID = new PIDFCoefficients(P, 0, 0, F);
-        shoota.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, shootaPID);
-
-
-        gate = hardwareMap.get(Servo.class, "gateServo");
-
         rConstats.init(hardwareMap);
 
     }
@@ -127,6 +109,7 @@ public class AutoCloseB extends OpMode {
             }
 
             telemetry.update();
+            rConstats.callUpdate();
 
 
 
