@@ -33,7 +33,7 @@ sendPacket();
 public class panelsDrawing {
 
 
-    public static final double ROBOT_RADIUS = 9;
+    public static final double ROBOT_RADIUS = 7.5;
     private static final int MAX_HISTORY_SIZE = 100;
     private static final FieldManager panelsField = PanelsField.INSTANCE.getField();
 

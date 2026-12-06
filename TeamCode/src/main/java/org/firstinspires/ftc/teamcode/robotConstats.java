@@ -22,10 +22,10 @@ public class robotConstats {
     public static double shooterSpeed = 2000;
     double intakePower;
     public static double intakeShootingSpeed = .5;
-    public static double intakeSpeed = .7;
+    public static double intakeSpeed = 1;
     public static double intakeOutSpeed = -.7;
     double transferPower;
-    public static double transferSpeed = .7;
+    public static double transferSpeed = .85;
     public static double transferShootingSpeed = .4;
     public static double transferOutSpeed = -.7;
     double gatePos;
@@ -99,7 +99,7 @@ public class robotConstats {
     }
     public void transferStaller() {
         if (transfer.getCurrent(CurrentUnit.AMPS) > 3.5 || transferStall) {
-            transferPower = 0;
+            transferPower = .1;
             transferStall = true;
         }
     }

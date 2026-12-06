@@ -44,8 +44,8 @@ public class FlywheelController {
     private double commandedVelocity;
     private double integral;
 
-    private double maxAcceleration = 1800.0; // ticks/second^2; matches tuner starting value
-    private double maxPower = 0.85;           // matches tuner controller power ceiling
+    private double maxAcceleration = 2500.0; // ticks/second^2; matches tuner starting value
+    private double maxPower = 1;           // matches tuner controller power ceiling
     private double integralLimit = 30000.0;   // integral of (ticks/second) * seconds
 
     private double lastPower;

@@ -33,8 +33,6 @@ public class teleTest extends OpMode {
     double pivot;
     boolean fieldCentric = false;
     boolean hold = false;
-    double[] stepsizes = {10.0, 1.0, 0.1, 0.001, 0.0001};
-    int stepindex = 1;
     Pose blueRight = PoseFactory.degrees().of(84, 91, 0);
     Pose blueLeft = PoseFactory.degrees().mirrorY(70.75)
             .of(blueRight.x(), blueRight.y(), Math.toDegrees(blueRight.heading()));
@@ -44,9 +42,12 @@ public class teleTest extends OpMode {
             .of(redLeft.x(), redLeft.y(), Math.toDegrees(redLeft.heading()));
     Pose goal = blueRight;
 
-    Pose resetPose = PoseFactory.degrees().of(8.5, 133, 90);
-    Pose mirroredResetPose = PoseFactory.degrees().mirrorX(70.75).mirrorY(70.75)
-            .of(resetPose.x(), resetPose.y(), Math.toDegrees(resetPose.heading()));
+    public static double rstPosX = 135;
+    public static double rstPosy = 84;
+    public static double rstPosH = 180;
+    //Pose resetPose = PoseFactory.degrees().of(rstPosX, rstPosy, rstPosH);
+    //Pose mirroredResetPose = PoseFactory.degrees().mirrorX(70.75).mirrorY(70.75)
+    //        .of(resetPose.x(), resetPose.y(), Math.toDegrees(resetPose.heading()));
     public static double angleTolerance = 1;
     public static double KP = .014;
     public static double KD = .0007;
@@ -59,6 +60,7 @@ public class teleTest extends OpMode {
 
     panelsDrawing fieldDraw = new panelsDrawing();
     private TelemetryManager telemetryM;
+    boolean Telemetry = true;
 
 
     @Override
@@ -78,7 +80,7 @@ public class teleTest extends OpMode {
         follower.setPose(OpModeStorage.autonomousEndPose);
         follower.update();
 
-        OpModeStorage.Team team = OpModeStorage.team;
+        team = OpModeStorage.team;
 
         resetRuntime();
         curTime = getRuntime();
@@ -87,6 +89,9 @@ public class teleTest extends OpMode {
 
     @Override
     public void loop() {
+        Pose resetPose = PoseFactory.degrees().of(rstPosX, rstPosy, rstPosH);
+        Pose mirroredResetPose = PoseFactory.degrees().mirrorX(70.75).mirrorY(70.75)
+                .of(resetPose.x(), resetPose.y(), Math.toDegrees(resetPose.heading()));
 
         if (gamepad1.touchpadWasPressed()) {
             if (team == OpModeStorage.Team.BLUE) team = OpModeStorage.Team.RED;
@@ -197,7 +202,6 @@ public class teleTest extends OpMode {
         follower.update();
         rConstats.callUpdate();
 
-        boolean Telemetry = true;
         if (gamepad1.shareWasPressed()) {
             if (Telemetry) Telemetry = false;
             else Telemetry = true;
@@ -206,52 +210,37 @@ public class teleTest extends OpMode {
             Pose robotPose = follower.pose();
             fieldDraw.updateFieldDraw(follower);
 
-
-            //double curShootaPowwa = rConstats.shooter.getVelocity();
-            //double shootaError = rConstats.shooterSpeed - curShootaPowwa;
-
-            telemetry.addData("target powwa", rConstats.shooterController.getTargetRPM());
-            telemetry.addData("current powwa", rConstats.shooterController.getCurrentRPM());
-            telemetryM.addData("target powwa", rConstats.shooterController.getTargetRPM());
-            telemetryM.addData("current powwa", rConstats.shooterController.getCurrentRPM());
+            telemetry.addData("Current Team", team);
+            telemetry.addLine("--------------SHOOTER--------------");
             telemetryM.addData("Max Line", rConstats.shooterController.getTargetRPM() + 100);
             telemetryM.addData("Min Line", -50);
-            telemetry.addData("shooter current", rConstats.shooterController.getMotorPower());
-            telemetryM.addData("shooter current", rConstats.shooterController.getMotorPower());
+            //telemetryM.addData("shooter current", rConstats.shooterController.getMotorPower());
             telemetry.addData("Error", rConstats.shooterController.getError());
-
+            telemetry.addData("Target", rConstats.shooterController.getTargetRPM());
+            telemetry.addData("Current", rConstats.shooterController.getCurrentRPM());
             telemetryM.addData("Target RPM", rConstats.shooterController.getTargetRPM());
             telemetryM.addData("Current RPM", rConstats.shooterController.getCurrentRPM());
             telemetryM.addData("Motor Power", rConstats.shooterController.getMotorPower());
             telemetryM.addData("Error", rConstats.shooterController.getError());
-            telemetryM.addData("Integral", rConstats.shooterController.getIntegral());
+            //telemetryM.addData("Integral", rConstats.shooterController.getIntegral());
             telemetryM.addData("Battery", rConstats.shooterController.getBatteryVoltage());
-            telemetryM.addData("Raw Velocity",
-                    rConstats.shooterController.getCurrentVelocity());
-
-            telemetryM.addData("Calculated RPM",
-                    rConstats.shooterController.getCurrentRPM());
-
-            telemetryM.addData("Controller Error",
-                    rConstats.shooterController.getError());
-            telemetry.addLine("-----------------------------------");
-            telemetry.addData("step size", "%.4f (B Button)", stepsizes[stepindex]);
-            telemetry.addLine("-----------------------------------");
-            telemetry.addData("gate position", rConstats.gate.getPosition());
-            telemetry.addData("intake speed", rConstats.intakePower);
-            telemetry.addData("transfer speed", rConstats.transferPower);
-            telemetry.addLine("-----------------------------------");
-            telemetry.addData("transfer over current", rConstats.transfer.getCurrent(CurrentUnit.AMPS));
+            //telemetryM.addData("Raw Velocity",
+            //        rConstats.shooterController.getCurrentVelocity());
+            //telemetryM.addData("Calculated RPM",
+            //        rConstats.shooterController.getCurrentRPM());
+            //telemetryM.addData("Controller Error",
+            //        rConstats.shooterController.getError());
+            telemetry.addLine("-------------POSITION---------------");
+            //telemetry.addData("transfer over current", rConstats.transfer.getCurrent(CurrentUnit.AMPS));
             telemetry.addData("Robot X", robotPose.x());
             telemetry.addData("Robot Y", robotPose.y());
             telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
-            telemetryM.addData("transfer over current", rConstats.transfer.getCurrent(CurrentUnit.AMPS));
+            //telemetryM.addData("transfer over current", rConstats.transfer.getCurrent(CurrentUnit.AMPS));
             telemetryM.addData("Robot X", robotPose.x());
             telemetryM.addData("Robot Y", robotPose.y());
             telemetryM.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
-            telemetry.addData("pivot", pivot);
-            telemetry.addLine("-----------------------------------");
-            telemetry.addData("Current Team", team);
+            telemetry.addLine("-------------DRIVE.EX---------------");
+            //telemetry.addLine("-----------------------------------");
             telemetry.addData("Current Goal", goal);
             telemetry.addData("Drive Hold", hold);
             telemetry.addData("Drive FieldCentric", fieldCentric);

@@ -38,15 +38,6 @@ public class AutoCloseB extends OpMode {
 
     robotConstats rConstats = new robotConstats();
 
-    public DcMotorEx shoota;
-    public DcMotor intake;
-    public DcMotor transfer;
-    public Servo gate;
-    double shootaPowwa;
-    double shootaSpeedy = 4000;
-    double F = 12.6;
-    double P = 0;
-
 
     private Follower follower;
 
