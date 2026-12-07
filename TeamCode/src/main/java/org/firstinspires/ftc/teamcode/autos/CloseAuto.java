@@ -13,51 +13,52 @@ import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robotConstats;
 
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-
-import com.qualcomm.robotcore.hardware.Servo;
 
 
-
-
-
-
-
-@Autonomous(name = "AutoCloseR", group = "Autonomous")
-public class AutoCloseR extends OpMode {
-
+@Disabled
+public class CloseAuto extends OpMode {
     robotConstats rConstats = new robotConstats();
 
-    public DcMotorEx shoota;
-    public DcMotor intake;
-    public DcMotor transfer;
-    public Servo gate;
-    double shootaPowwa;
-    double shootaSpeedy = 4000;
-    double F = 12.6;
-    double P = 0;
+    public OpModeStorage.Team team;
 
 
     private Follower follower;
 
-    private final PoseFactory poseFactory = PoseFactory.degrees().mirrorX(70.75).mirrorY(70.75);
+    private final PoseFactory poseFactory;
+    private final Pose start;
+    private final Pose path1;
+    private final Pose point2Start;
+    private final Pose point2;
+    private final Pose point3;
+    private final Pose point4;
 
-    private final Pose start = poseFactory.of(106.3917, 131.7621, 270);
-    private final Pose path1 = poseFactory.of(84.2194, 116.6268, 270);
-    private final Pose point2Start = poseFactory.of(84.2194, 116.6268, 270);
-    private final Pose point2 = poseFactory.of(119.067, 117.3974, 270);
-    private final Pose point3 = poseFactory.of(118.7536, 47.0527, -90.2553);
-    private final Pose point4 = poseFactory.of(133.5071, 47.2521, -179.2256);
+    public CloseAuto(OpModeStorage.Team team) {
+        this.team = team;
+
+        if (team == OpModeStorage.Team.BLUE) {
+            this.poseFactory = PoseFactory.degrees();
+        }
+        else {
+            this.poseFactory = PoseFactory.degrees().mirrorX(70.75).mirrorY(70.75);
+        }
+
+        this.start = poseFactory.of(106.3917, 131.7621, 270);
+        this.path1 = poseFactory.of(84.2194, 116.6268, 270);
+        this.point2Start = poseFactory.of(84.2194, 116.6268, 270);
+        this.point2 = poseFactory.of(119.067, 117.3974, 270);
+        this.point3 = poseFactory.of(118.7536, 47.0527, -90.2553);
+        this.point4 = poseFactory.of(133.5071, 47.2521, -179.2256);
+    }
+
+
 
     // Autonomous routine
     public Command autoRoutine() {
@@ -94,22 +95,22 @@ public class AutoCloseR extends OpMode {
 
 
 
-        follower.update();
-        OpModeStorage.autonomousEndPose = follower.pose();
-        Scheduler.execute();
+            follower.update();
+            OpModeStorage.autonomousEndPose = follower.pose();
+            Scheduler.execute();
 
-        telemetry.addData("x", follower.pose().x());
-        telemetry.addData("y", follower.pose().y());
-        telemetry.addData("heading", follower.pose().heading());
+            telemetry.addData("x", follower.pose().x());
+            telemetry.addData("y", follower.pose().y());
+            telemetry.addData("heading", follower.pose().heading());
 
-        if (follower.currentPath() != null) {
-            telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
-            telemetry.addData("Path number", follower.pathIndex());
+            if (follower.currentPath() != null) {
+                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
+                telemetry.addData("Path number", follower.pathIndex());
 
-        }
+            }
 
-        telemetry.update();
-        rConstats.callUpdate();
+            telemetry.update();
+            rConstats.callUpdate();
 
 
 
