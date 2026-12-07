@@ -47,6 +47,13 @@ public class robotConstats {
     public static double rightFlowerOffset = -0.01;
     double flowerMCur = flowerMUp;
 
+    public Servo LED;
+    public double led;
+    public double ledShoot = .48;
+    public double ledNoShoot = .3;
+    public double ledBlueTeam = .62;
+    public double ledRedTeam = .279;
+    public double ledLastTime;
 
 
     private Pose curPose = new Pose(0,0,0);
@@ -80,6 +87,8 @@ public class robotConstats {
 
 
         gate = hardwareMap.get(Servo.class, "gateServo");
+
+        LED = hardwareMap.get(Servo.class, "led");
 
         flowerMech = hardwareMap.get(Servo.class, "flowerServo");
         flower = hardwareMap.get(Servo.class, "flower");
@@ -137,7 +146,24 @@ public class robotConstats {
     public void shooterOn(boolean on) {
         shooterOn = on;
     }
-
+    public void ledShoot(boolean on) {
+        if (on) led = ledShoot;
+        else led = ledNoShoot;
+    }
+    public void ledTeam(OpModeStorage.Team team, double curTime) {
+        if (team == OpModeStorage.Team.BLUE) led = ledBlueTeam;
+        else led = ledRedTeam;
+        LED.setPosition(led);
+        ledLastTime = curTime;
+    }
+    public void ledUpdate(double runTime) {
+        if (ledLastTime + 1 < runTime) LED.setPosition(led);
+    }
+    public void ledInitTeam(OpModeStorage.Team team) {
+        if (team == OpModeStorage.Team.BLUE) led = ledBlueTeam;
+        else led = ledRedTeam;
+        LED.setPosition(led);
+    }
 
     public void callUpdate() {
         intake.setPower(intakePower);
