@@ -26,6 +26,14 @@ A collective way we can write code ideas and resources all in one place(the read
  - Make a duped teleOp with field centric driving instead of robot centric.
  - Testing the driveOrHold() method in a teleOp. 
 
+
+this.start = poseFactory.of(88, 136, 270);
+this.shootRight = poseFactory.of(84, 125, 270);
+this.shootLeft = poseFactory.of(116, 19, 90);
+this.flowerRightI = poseFactory.of(116, 97, 0);
+this.flowerRight = poseFactory.of(126.6, 97, 0);
+this.flowerLeftI = poseFactory.of(94, 27, 270);
+this.flowerLeft = poseFactory.of(94, 17.8, 270);
 ---
 ---
 ---
