@@ -19,7 +19,7 @@ public class robotConstats {
     public Servo gate;
     public FlywheelController shooterController;
     boolean shooterOn;
-    public static double shooterSpeed = 2000;
+    public static double shooterSpeed = 2100;
     double intakePower;
     public static double intakeShootingSpeed = .5;
     public static double intakeSpeed = 1;
