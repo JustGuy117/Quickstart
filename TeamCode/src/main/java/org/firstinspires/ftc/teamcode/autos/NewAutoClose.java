@@ -59,14 +59,14 @@ public class NewAutoClose extends OpMode {
         this.shootingPose = poseFactory.of(84, 125, 270);
         this.moveUnder = poseFactory.of(83.3122, 37.3871, 270);
         this.alignFlower  = poseFactory.of(94, 27, 270);
-        this.flowerIntake = poseFactory.of(94, 17.9, 270);
+        this.flowerIntake = poseFactory.of(94, 17.2, 270);
         this.flowerBackup = poseFactory.of(93.9824, 26.3392, 270);
         this.shootingPoseFarStart = poseFactory.of(93.9824, 26.3392, 270);
         this.shootingPoseFar = poseFactory.of(84, 19, 90);
         this.moveRight = poseFactory.of(107.2894, 19.479, 90);
         this.moveUp = poseFactory.of(108.0751, 74.1819, 89.1771);
-        this.movetoWall = poseFactory.of(129.1963, 75.333, 90);
-        this.point10 = poseFactory.of(128.8569, 44.9207, 89.3607);
+        this.movetoWall = poseFactory.of(132, 75.333, 90);
+        this.point10 = poseFactory.of(132, 44.9207, 89.3607);
 
 
 
@@ -78,20 +78,28 @@ public class NewAutoClose extends OpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                follow(follower, shootingPose()),
                 shooterOn(),
+                follow(follower, shootingPose()),
+                waitMs(2000),
                 shooterFire(),
-                shooterStop(),
+                shootingNot(),
+                intakeOn(),
+                flowerDown(),
                 follow(follower, moveUnder()),
                 follow(follower, alignFlower()),
                 follow(follower, flowerIntake()),
+                waitMs(2700),
                 follow(follower, flowerBackup()),
                 follow(follower, shootingPoseFar()),
-                follow(follower, flowerIntake()),
+                shooterFire(),
+                shootingNot(),
+                intakeOn(),
+                flowerUp(),
                 follow(follower, moveRight()),
                 follow(follower, moveUp()),
                 follow(follower, movetoWall()),
-                follow(follower, point10())
+                follow(follower, path10()),
+                shooterStop()
 
         );
     }
@@ -153,8 +161,39 @@ public class NewAutoClose extends OpMode {
                 instant(() -> {
                     rConstats.shooterOn(true);
                     rConstats.callUpdate();
-                }),
-                waitMs(5000)
+                })
+        );
+    }
+    private Command intakeOn() {
+        return sequential(
+                instant(() -> {
+                    rConstats.intakeOn(true);
+                    rConstats.callUpdate();
+                })
+        );
+    }
+    private Command intakeOff() {
+        return sequential(
+                instant(() -> {
+                    rConstats.intakeOn(false);
+                    rConstats.callUpdate();
+                })
+        );
+    }
+    private Command flowerUp() {
+        return sequential(
+                instant(() -> {
+                    rConstats.flowerMechDown(false);
+                    rConstats.callUpdate();
+                })
+        );
+    }
+    private Command flowerDown() {
+        return sequential(
+                instant(() -> {
+                    rConstats.flowerMechDown(true);
+                    rConstats.callUpdate();
+                })
         );
     }
     private Command shooterFire() {
@@ -164,6 +203,14 @@ public class NewAutoClose extends OpMode {
                     rConstats.callUpdate();
                 }),
                 waitMs(4000)
+        );
+    }
+    private Command shootingNot() {
+        return sequential(
+                instant(() -> {
+                    rConstats.shooting(false);
+                    rConstats.callUpdate();
+                })
         );
     }
     private Command shooterStop() {
@@ -180,5 +227,36 @@ public class NewAutoClose extends OpMode {
         return Paths.line(shootingPose, moveUnder).constant(moveUnder);
     }
 
+    public Path alignFlower() {
+        return Paths.line(moveUnder, alignFlower).constant(alignFlower);
+    }
+
+    public Path flowerIntake() {
+        return Paths.line(alignFlower, flowerIntake).constant(flowerIntake);
+    }
+
+    public Path flowerBackup() {
+        return Paths.line(flowerIntake, flowerBackup).constant(flowerBackup);
+    }
+
+    public Path shootingPoseFar() {
+        return Paths.line(shootingPoseFarStart, shootingPoseFar).linear(shootingPoseFarStart, shootingPoseFar);
+    }
+
+    public Path moveRight() {
+        return Paths.line(shootingPoseFar, moveRight).constant(moveRight);
+    }
+
+    public Path moveUp() {
+        return Paths.line(moveRight, moveUp).tangent();
+    }
+
+    public Path movetoWall() {
+        return Paths.line(moveUp, movetoWall).constant(movetoWall);
+    }
+
+    public Path path10() {
+        return Paths.line(movetoWall, point10).reverseTangent();
+    }
 
 }
